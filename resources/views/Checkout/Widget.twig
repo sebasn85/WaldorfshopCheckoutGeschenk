@@ -1,10 +1,79 @@
-<section data-ws-checkout-gift hidden class="my-3 p-3 border rounded" aria-labelledby="ws-checkout-gift-title">
-  <h3 id="ws-checkout-gift-title" class="h5">Dein kostenloses Geschenk</h3>
+{% set giftLanguage = services.sessionStorage.getLang() | lower | split('-') | first %}
+{% set giftTexts = {
+  "de": {
+    "title": "Dein kostenloses Geschenk",
+    "offer": "Ja, ich möchte dieses Geschenk kostenlos dazu erhalten:",
+    "terms": "Ein Geschenk pro Bestellung, solange verfügbar. Die Auswahl ist freiwillig.",
+    "selected": "Ausgewählt: Dein Geschenk wird der Bestellung kostenlos hinzugefügt.",
+    "saving": "Auswahl wird gespeichert …",
+    "reload": "Bitte lade die Kasse neu.",
+    "saveFailed": "Die Geschenkauswahl konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    "loadFailed": "Das Geschenkangebot konnte nicht geladen werden. Bitte lade die Kasse neu."
+  },
+  "en": {
+    "title": "Your free gift",
+    "offer": "Yes, I would like to receive this gift for free:",
+    "terms": "One gift per order, while stocks last. This is optional.",
+    "selected": "Selected: your gift will be added to your order free of charge.",
+    "saving": "Saving your choice …",
+    "reload": "Please reload the checkout.",
+    "saveFailed": "Your gift choice could not be saved. Please try again.",
+    "loadFailed": "The gift offer could not be loaded. Please reload the checkout."
+  },
+  "fr": {
+    "title": "Ton cadeau gratuit",
+    "offer": "Oui, je souhaite recevoir ce cadeau gratuitement :",
+    "terms": "Un cadeau par commande, dans la limite des stocks disponibles. Ce choix est facultatif.",
+    "selected": "Sélectionné : ton cadeau sera ajouté gratuitement à ta commande.",
+    "saving": "Enregistrement de ton choix …",
+    "reload": "Recharge la page de paiement.",
+    "saveFailed": "Ton choix de cadeau n’a pas pu être enregistré. Réessaie.",
+    "loadFailed": "L’offre de cadeau n’a pas pu être chargée. Recharge la page de paiement."
+  },
+  "it": {
+    "title": "Il tuo regalo gratuito",
+    "offer": "Sì, desidero ricevere gratuitamente questo regalo:",
+    "terms": "Un regalo per ordine, fino a esaurimento scorte. La scelta è facoltativa.",
+    "selected": "Selezionato: il tuo regalo verrà aggiunto gratuitamente all’ordine.",
+    "saving": "Salvataggio della scelta in corso …",
+    "reload": "Ricarica la pagina di pagamento.",
+    "saveFailed": "Non è stato possibile salvare la scelta del regalo. Riprova.",
+    "loadFailed": "Non è stato possibile caricare l’offerta del regalo. Ricarica la pagina di pagamento."
+  },
+  "es": {
+    "title": "Tu regalo gratuito",
+    "offer": "Sí, quiero recibir este regalo gratis:",
+    "terms": "Un regalo por pedido, hasta agotar existencias. La elección es voluntaria.",
+    "selected": "Seleccionado: tu regalo se añadirá gratis al pedido.",
+    "saving": "Guardando tu elección …",
+    "reload": "Vuelve a cargar la página de pago.",
+    "saveFailed": "No se ha podido guardar tu elección del regalo. Inténtalo de nuevo.",
+    "loadFailed": "No se ha podido cargar la oferta de regalo. Vuelve a cargar la página de pago."
+  },
+  "nl": {
+    "title": "Je gratis cadeau",
+    "offer": "Ja, ik wil dit cadeau graag gratis ontvangen:",
+    "terms": "Eén cadeau per bestelling, zolang de voorraad strekt. De keuze is vrijwillig.",
+    "selected": "Geselecteerd: je cadeau wordt gratis aan je bestelling toegevoegd.",
+    "saving": "Je keuze wordt opgeslagen …",
+    "reload": "Laad de afrekenpagina opnieuw.",
+    "saveFailed": "Je cadeaukeuze kon niet worden opgeslagen. Probeer het opnieuw.",
+    "loadFailed": "Het cadeauaanbod kon niet worden geladen. Laad de afrekenpagina opnieuw."
+  }
+} %}
+{% set giftCopy = giftTexts[giftLanguage] | default(giftTexts.de) %}
+<section data-ws-checkout-gift hidden class="my-3 p-3 border rounded" aria-labelledby="ws-checkout-gift-title"
+  data-gift-text-selected="{{ giftCopy.selected | e }}"
+  data-gift-text-saving="{{ giftCopy.saving | e }}"
+  data-gift-text-reload="{{ giftCopy.reload | e }}"
+  data-gift-text-save-failed="{{ giftCopy.saveFailed | e }}"
+  data-gift-text-load-failed="{{ giftCopy.loadFailed | e }}">
+  <h3 id="ws-checkout-gift-title" class="h5">{{ giftCopy.title }}</h3>
   <label class="d-flex align-items-start" for="ws-checkout-gift-choice">
     <input id="ws-checkout-gift-choice" type="checkbox" class="mt-1 mr-2" disabled>
     <img data-gift-image hidden width="64" height="80" alt="" class="mr-3" style="flex:0 0 64px;object-fit:contain;background:#fff;border-radius:4px;" loading="lazy">
-    <span>Ja, ich möchte <strong data-gift-name></strong> kostenlos dazu erhalten. <strong>0,00 €</strong></span>
+    <span>{{ giftCopy.offer }} <strong data-gift-name></strong> <strong>({{ 0 | formatMonetary('EUR') }})</strong></span>
   </label>
-  <small>Ein Geschenk pro Bestellung, solange verfügbar. Die Auswahl ist freiwillig.</small>
+  <small>{{ giftCopy.terms }}</small>
   <p data-gift-status role="status" aria-live="polite" class="mb-0 mt-2"></p>
 </section>

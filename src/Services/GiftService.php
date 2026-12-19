@@ -53,7 +53,8 @@ class GiftService implements OrderInjectionOnCreateContract
         $language=$this->language();
         $id=(int)$this->setting('variationId','0');
         $threshold=$this->cents($this->setting('threshold','59'));
-        $value=$basket ? $this->cents($basket->itemSum)-max(0,$this->cents($basket->couponDiscount)) : 0;
+        // Plenty delivers couponDiscount as a negative amount; abs() keeps either sign a deduction.
+        $value=$basket ? $this->cents($basket->itemSum)-abs($this->cents($basket->couponDiscount)) : 0;
         $eligible=$this->enabled() && $this->languageAllowed($language) && $basket && (int)$basket->id>0 && !(int)$basket->orderId && $basket->currency==='EUR' && $id>0 && $threshold>0 && $value>=$threshold;
         $variation=$eligible ? $this->variation() : [];
         $eligible=$eligible && !empty($variation);

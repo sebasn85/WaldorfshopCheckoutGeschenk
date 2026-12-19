@@ -53,3 +53,15 @@ Italienisch, Spanisch und Niederländisch einzeln angehakt werden. Standard: nur
 Deutsch. Keine Auswahl bedeutet: kein Geschenk. Maßgeblich ist die Shopsprache,
 nicht das Lieferland. Die Sprache wird serverseitig beim Angebot, beim Opt-in und
 vor der Auftragserstellung geprüft. Ein Sprachwechsel verwirft die alte Auswahl.
+
+## Gutscheine und Texte (0.1.5)
+
+- Plenty liefert `couponDiscount` negativ. Bisher wurde der Rabatt deshalb nicht vom
+  Warenwert abgezogen und das Geschenk unterhalb der Mindestgrenze angeboten.
+  Jetzt zählt der Warenwert nach Abzug des Gutscheins, unabhängig vom Vorzeichen.
+  Das gilt auch für gekaufte Wertgutscheine.
+- Angebot, Status- und Fehlermeldungen erscheinen in DE, EN, FR, IT, ES und NL.
+  Andere Sprachen fallen auf Deutsch zurück. Die Sprachfreigabe in der Konfiguration bleibt maßgeblich.
+- Der Zusatz „(Gratisgeschenk)“ in der Auftragsposition bleibt bewusst deutsch:
+  WaldorfshopErweiterungen erkennt das Geschenk daran.
+- Tests: `php tests/gift.php`. Nicht in plenty gebaut, keine Testbestellung.

@@ -13,7 +13,7 @@ $services['Plenty\\Plugin\\Http\\Request']=new class {function getRequestUri(){g
 $services['IO\\Services\\ItemService']=new class {function getVariation($id){global $salable,$images;return ['documents'=>[['data'=>['variation'=>['id'=>$id,'vatId'=>1],'filter'=>['isSalable'=>$salable],'images'=>$images]]]];}function getVariationIsSalable($id){global $salable;return $salable;} };
 $services['IO\\Extensions\\Filters\\ItemNameFilter']=new class {function itemName($v){return 'Testgeschenk';} };
 $services['Plenty\\Modules\\Webshop\\Contracts\\LocalizationRepositoryContract']=new class {function getLanguage(){global $language;return $language;} };
-require '/project/src/Services/GiftService.php';
+require __DIR__.'/../src/Services/GiftService.php';
 $s=new \WaldorfshopCheckoutGeschenk\Services\GiftService;
 $n=0;function check($v,$label){global $n;if(!$v)throw new \Exception('FAIL '.$label);++$n;}
 $order=['typeId'=>1,'orderItems'=>[['typeId'=>1,'itemVariationId'=>123,'quantity'=>2,'amounts'=>[['priceOriginalGross'=>29.5]]]]];
@@ -35,7 +35,10 @@ check($s->handle($order) === $order, 'empty collection leaves order untouched');
 $rows = $arrayRows;
 $s->select(false,7);check($s->handle($order)===$order,'deselection');
 $basket->itemSum=58.99;check(!$s->state()['eligible'],'58.99 fails');
-$basket->itemSum=60;$basket->couponDiscount=2;check(!$s->state()['eligible'],'coupon excluded');$basket->couponDiscount=0;
+$basket->itemSum=60;$basket->couponDiscount=2;check(!$s->state()['eligible'],'coupon excluded');
+$basket->couponDiscount=-2;check(!$s->state()['eligible'],'negative plenty coupon excluded');check($s->state()['qualifyingValue']==58,'value after coupon');
+$basket->couponDiscount=-1;check($s->state()['eligible'],'exactly 59 after coupon qualifies');
+$s->select(true,7);$basket->couponDiscount=-1.01;check($s->handle($order)===$order,'coupon added after opt-in blocks gift');$basket->couponDiscount=0;
 $s->select(true,7);$basket->itemSum=58;check(!$s->state()['selected'],'below removes consent');$basket->itemSum=60;check(!$s->state()['selected'],'no reoptin');
 $s->select(true,7);$config['variationId']='99';check(!$s->state()['selected'],'changed gift invalidates');$config['variationId']='37374';
 $s->select(true,7);$config['enabled']='false';check($s->handle($order)===$order,'disabled no injection');$s->state();$config['enabled']='true';check(!$s->state()['selected'],'disabled consent cleared');
@@ -51,6 +54,6 @@ $language='de';check(!$s->state()['selected'],'language switch clears consent');
 foreach(['en','fr','it','es','nl'] as $lang){$language=$lang;check(!$s->state()['eligible'],$lang.' hidden');$config['language_'.$lang]='true';check($s->state()['eligible'],$lang.' configurable');$config['language_'.$lang]='false';}
 $language='de';$s->select(true,8);$config['language_en']='true';$language='en';check(!$s->state()['selected'],'consent bound to language');$s->select(true,8);check(count($s->handle($order)['orderItems'])===3,'enabled English receives gift');
 $language='de';$config['language_de']='false';check(!$s->state()['eligible'],'no selected languages hides gift');$language='zz';check(!$s->state()['eligible'],'unknown language denied');
-foreach (glob('/project/src/*/*.php') as $file) token_get_all(file_get_contents($file),TOKEN_PARSE);
+foreach (glob(__DIR__.'/../src/*/*.php') as $file) token_get_all(file_get_contents($file),TOKEN_PARSE);
 echo "$n checks passed; all PHP parsed.\n";
 }
